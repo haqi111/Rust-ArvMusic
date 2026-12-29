@@ -1,6 +1,6 @@
-Berikut draf README yang sudah dirapikan dan diperbaiki dari sisi struktur, konsistensi istilah, serta akurasi konteks antara pengguna akhir dan developer.
 
-```markdown
+
+
 # ArvMusic — YouTube Music Desktop (Rust + Tauri v2)
 
 Aplikasi pemutar musik desktop **standalone** berbasis **Rust + Tauri v2** untuk Windows 10 dan Windows 11. Cukup pasang atau jalankan file `.exe` pada PC yang terhubung internet — tanpa PHP, tanpa Node.js pada saat runtime, dan tanpa server LAN.
@@ -64,14 +64,5 @@ cargo test
 
 ```
 
----
 
-**Poin Perbaikan & Catatan Kritis**
 
-* **Menghapus karakter sisa:** Tanda `#` yang menggantung di baris paling akhir telah dihapus.
-* **Memperjelas alur pengguna akhir vs. developer:** Draf awal mengarahkan pengguna akhir ke jalur lokal `src-tauri/target/release/bundle/nsis/`, yang hanya relevan bagi orang yang melakukan build dari source. Jalur tersebut dipindahkan ke bagian `Build dari Source`, sementara bagian `Instalasi` diarahkan ke halaman **Releases**.
-* **Menghilangkan kontradiksi teknis:** Kalimat awal menyatakan *"tanpa Node.js"*, namun Node.js muncul lagi sebagai prasyarat build. Penambahan keterangan *"pada saat runtime"* menutup celah ambiguitas tersebut.
-* **Konsistensi format & diksi:** Daftar pintasan keyboard diubah menjadi tabel agar lebih cepat dipindai, serta istilah seperti *"Moderasi Ban Lagu"* dirapikan menjadi *"Blokir Lagu (Blacklist)"*.
-* **Elemen yang masih kurang:** Jika repositori ini bersifat publik, sebaiknya tambahkan bagian **Lisensi** serta catatan **Disclaimer** singkat bahwa aplikasi ini bersifat tidak resmi dan tidak berafiliasi dengan YouTube atau Google.
-
-```
