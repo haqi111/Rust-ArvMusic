@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>ArvMusic — YouTube Music Desktop</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-dot" aria-hidden="true">▶</span>
+                <div>
+                    <div class="brand-title">ArvMusic</div>
+                    <div class="brand-sub">Desktop YT Music</div>
+                </div>
+            </div>
+
+            <nav class="side-nav" aria-label="Navigasi Utama">
+                <button id="navSearchBtn" class="side-nav-btn active" type="button" data-tab="search">
+                    <span>🔍</span>
+                    <span>Cari &amp; Link</span>
+                </button>
+                <button id="navExploreBtn" class="side-nav-btn" type="button" data-tab="explore">
+                    <span>🧭</span>
+                    <span>Explore</span>
+                </button>
+                <button id="navQueueBtn" class="side-nav-btn" type="button" data-tab="queue">
+                    <span>🎶</span>
+                    <span>Antrean</span>
+                    <span id="queueCountBadge" class="badge">0</span>
+                </button>
+                <button id="navRecapBtn" class="side-nav-btn" type="button" data-tab="recap">
+                    <span>✨</span>
+                    <span>Recap</span>
+                </button>
+                <button id="navSettingsBtn" class="side-nav-btn" type="button" data-tab="settings">
+                    <span>⚙️</span>
+                    <span>Pengaturan &amp; Ban</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-radio-box">
+                <div class="sidebar-radio-head">
+                    <span class="pill-dot online-dot"></span>
+                    <span>Auto-Radio</span>
+                    <span id="sideRadioStatus" class="badge badge-radio" style="margin-left:auto;">Aktif</span>
+                </div>
+                <div id="sideRadioSeed" class="sidebar-radio-seed">Menunggu lagu pertama...</div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="main-stage">
+            <div id="playerErrorHint" class="warning-banner" style="display:none;"></div>
+
+            <!-- TAB 1: SEARCH & URL PASTE -->
+            <section id="searchSection" class="view-section">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Cari Musik &amp; Tempel Link</h1>
+                        <p class="page-sub">Cari lagu, video, playlist, lirik, atau tempel URL YouTube / YouTube Music</p>
+                    </div>
+                </div>
+
+                <form id="searchForm" class="search-row">
+                    <input id="searchInput" class="input" type="search" placeholder="Cari judul lagu, artis, penggalan lirik, atau tempel link YouTube / Playlist..." autocomplete="off">
+                    <button id="searchSubmitBtn" class="btn btn-primary" type="submit">Cari</button>
+                </form>
+
+                <div id="searchTypeChips" class="chips">
+                    <button class="chip active" type="button" data-type="song">Lagu</button>
+                    <button class="chip" type="button" data-type="lyrics">🎤 Lirik</button>
+                    <button class="chip" type="button" data-type="video">Video</button>
+                    <button class="chip" type="button" data-type="playlist">Playlist</button>
+                    <button class="chip" type="button" data-type="all">Semua</button>
+                </div>
+
+                <div id="searchResults" class="track-list">
+                    <div class="empty-box">
+                        Ketik judul lagu, artis, penggalan lirik, atau tempel link YouTube / YouTube Music untuk mulai memutar musik!
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: EXPLORE -->
+            <section id="exploreSection" class="view-section" style="display:none;">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Explore YouTube Music</h1>
+                        <p class="page-sub">Rekomendasi, Charts, dan Mood terbaru langsung dari YouTube Music</p>
+                    </div>
+                    <button id="refreshExploreBtn" class="btn btn-sm" type="button">↻ Muat Ulang</button>
+                </div>
+                <div id="exploreContainer">
+                    <div class="empty-box">Memuat katalog Explore YouTube Music...</div>
+                </div>
+            </section>
+
+            <!-- TAB 3: QUEUE & HISTORY -->
+            <section id="queueSection" class="view-section" style="display:none;">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Antrean &amp; Auto-Radio</h1>
+                        <p class="page-sub">Atur urutan putar (drag-and-drop), Auto-Radio berikutnya, dan riwayat lagu</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button id="clearRequestsBtn" class="btn btn-sm" type="button">Hapus Antrean</button>
+                        <button id="clearAllBtn" class="btn btn-danger btn-sm" type="button">Reset Semua</button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom:14px;">
+                    <div class="card-title">
+                        <span>Antrean Utama (Prioritas)</span>
+                        <span id="requestCountText" style="font-size:0.78rem;color:var(--muted);">0 lagu</span>
+                    </div>
+                    <div id="requestList" class="track-list"></div>
+                </div>
+
+                <div class="card" style="margin-bottom:14px;">
+                    <div class="card-title">
+                        <span>Auto-Radio YT Music Berikutnya</span>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <span id="autoradioStatusLabel" class="badge badge-radio">Aktif</span>
+                            <button id="refreshRadioBtn" class="btn btn-blue btn-sm" type="button">↻ Refresh Radio</button>
+                        </div>
+                    </div>
+                    <div class="radio-seed-bar">
+                        <div style="min-width:160px;flex:1;">
+                            <div style="font-size:0.73rem;color:var(--muted);font-weight:600;">Basis Genre / Feel Radio Saat Ini</div>
+                            <div id="radioSeedSummary" style="font-size:0.86rem;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Mengikuti lagu terakhir...</div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button id="useCurrentSeedBtn" class="btn btn-sm" type="button">Kunci Lagu Aktif</button>
+                            <button id="unlockSeedBtn" class="btn btn-sm" type="button" style="display:none;">Auto Ikuti</button>
+                        </div>
+                    </div>
+                    <div id="autoradioList" class="track-list"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Baru Saja Diputar</span>
+                    </div>
+                    <div id="historyList" class="track-list"></div>
+                </div>
+            </section>
+
+            <!-- TAB 4: RECAP -->
+            <section id="recapSection" class="view-section" style="display:none;">
+                <div id="desktopRecapContainer"></div>
+            </section>
+
+            <!-- TAB 5: SETTINGS & BAN MANAGER -->
+            <section id="settingsSection" class="view-section" style="display:none;">
+                <div class="section-header">
+                    <div>
+                        <h1 class="page-title">Pengaturan &amp; Lagu Di-Ban</h1>
+                        <p class="page-sub">Konfigurasi Auto-Radio, batas impor playlist, dan daftar blokir lagu</p>
+                    </div>
+                    <button id="saveSettingsBtn" class="btn btn-primary btn-sm" type="button">Simpan Pengaturan</button>
+                </div>
+
+                <div class="settings-grid">
+                    <section class="card">
+                        <div class="card-title"><span>Konfigurasi Auto-Radio &amp; Pemutaran</span></div>
+
+                        <div class="field-row">
+                            <label class="field-label" for="autoradioEnabledSelect"><span>Status Auto-Radio</span></label>
+                            <select id="autoradioEnabledSelect" class="select">
+                                <option value="1">Aktif (Endless YT Music)</option>
+                                <option value="0">Nonaktif (Berhenti saat antrean habis)</option>
+                            </select>
+                        </div>
+
+                        <div class="field-row">
+                            <label class="field-label" for="autoradioModeSelect"><span>Strategi Auto-Radio</span></label>
+                            <select id="autoradioModeSelect" class="select">
+                                <option value="same_vibe">Otomatis: Genre &amp; Feel Lagu Terakhir</option>
+                                <option value="last_request">Ikuti Genre/Feel Pilihan Terakhir</option>
+                                <option value="artist_radio">Fokus Artis &amp; Musisi Sejenis</option>
+                                <option value="locked" id="lockedModeOpt" style="display:none;">Dikunci ke Lagu Pilihan</option>
+                            </select>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+                            <div class="field-row">
+                                <label class="field-label" for="radioBufferInput"><span>Preview Radio</span></label>
+                                <input id="radioBufferInput" class="input" type="number" min="1" max="10" value="3">
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="dedupeLimitInput"><span>Batas Anti-Ulang</span></label>
+                                <input id="dedupeLimitInput" class="input" type="number" min="5" max="200" value="40">
+                            </div>
+                            <div class="field-row">
+                                <label class="field-label" for="maxPlaylistInput"><span>Maks Import Playlist</span></label>
+                                <input id="maxPlaylistInput" class="input" type="number" min="1" max="100" value="50">
+                            </div>
+                        </div>
+
+                        <div class="shortcut-hint">
+                            <strong>Pintasan Keyboard Desktop:</strong>
+                            <span><code>Space</code> Play / Pause</span> •
+                            <span><code>Esc</code> / <code>M</code> Mute</span> •
+                            <span><code>Ctrl + ←/→</code> Prev / Next</span>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-title">
+                            <span>🚫 Daftar Lagu Di-Ban (<span id="bannedCountText">0</span>)</span>
+                            <span style="font-size:0.76rem;color:var(--muted);">Diblokir dari antrean &amp; Auto-Radio</span>
+                        </div>
+                        <form id="banForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                            <input id="banUrlInput" class="input" type="text" placeholder="Tempel link YouTube / Video ID..." style="flex:2;min-width:180px;" required>
+                            <input id="banReasonInput" class="input" type="text" maxlength="120" placeholder="Alasan (opsional)..." style="flex:1;min-width:120px;">
+                            <button id="banSubmitBtn" class="btn btn-ban" type="submit">🚫 Ban</button>
+                        </form>
+                        <div id="bannedSongsList" class="track-list" style="max-height:300px;overflow-y:auto;"></div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- BOTTOM PERSISTENT PLAYER BAR -->
+    <footer class="player-bar">
+        <div class="player-track">
+            <img id="nowThumb" class="now-thumb" referrerpolicy="no-referrer" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%231c2436'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' fill='%2394a3b8' font-size='26'%3E♪%3C/text%3E%3C/svg%3E" alt="Cover">
+            <div class="player-track-meta">
+                <div class="player-title-row">
+                    <span id="nowTitle" class="now-title">Belum ada lagu diputar</span>
+                    <span id="nowSourceBadge" class="badge">Standby</span>
+                    <span id="engineStatusBadge" class="badge badge-radio" style="display:none;"></span>
+                </div>
+                <div id="nowArtist" class="now-artist">Cari lagu atau pilih dari Explore untuk mulai memutar</div>
+            </div>
+        </div>
+
+        <div class="player-center">
+            <div class="player-buttons">
+                <button id="shuffleBtn" class="btn btn-sm" type="button" title="Shuffle Antrean">🔀 Off</button>
+                <button id="prevBtn" class="btn btn-sm" type="button" title="Lagu Sebelumnya">⏮</button>
+                <button id="playPauseBtn" class="btn btn-primary" type="button" title="Play / Pause (Space)" style="min-width:96px;">▶ Play</button>
+                <button id="nextBtn" class="btn btn-sm" type="button" title="Lagu Berikutnya">⏭</button>
+                <button id="repeatBtn" class="btn btn-sm" type="button" title="Mode Repeat">🔁 Off</button>
+            </div>
+            <div class="progress-wrap">
+                <span id="nowElapsed">0:00</span>
+                <input id="seekInput" type="range" min="0" max="100" value="0" aria-label="Posisi lagu">
+                <span id="nowDuration">0:00</span>
+            </div>
+        </div>
+
+        <div class="player-right">
+            <button id="lyricsBtn" class="btn btn-blue btn-sm" type="button" disabled title="Buka Lirik Sing-Along">🎤 Lirik</button>
+            <button id="banCurrentBtn" class="btn btn-ban btn-sm" type="button" disabled title="Ban lagu ini dan skip">🚫</button>
+            <button id="muteBtn" class="btn btn-sm" type="button" title="Mute (Esc)">🔊</button>
+            <input id="volumeInput" type="range" min="0" max="100" value="85" aria-label="Volume Speaker" style="width:92px;">
+        </div>
+    </footer>
+
+    <!-- NATIVE DIALOG: PLAYLIST PREVIEW -->
+    <dialog id="playlistDialog" closedby="any" aria-labelledby="plModalTitle">
+        <div class="dialog-card">
+            <div class="card-title">
+                <span id="plModalTitle">Preview Playlist</span>
+                <form method="dialog" style="margin:0;">
+                    <button class="btn btn-sm" type="submit">Tutup</button>
+                </form>
+            </div>
+            <div id="plModalMeta" style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button id="plSelectAllBtn" class="btn btn-sm" type="button">Pilih Semua</button>
+                <button id="plEnqueueSelectedBtn" class="btn btn-primary btn-sm" type="button">Tambah ke Antrean</button>
+            </div>
+            <div id="plModalList" class="track-list"></div>
+        </div>
+    </dialog>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="/js/queue-dnd.js"></script>
+    <script src="/js/lyrics.js"></script>
+    <script src="/js/recap-story-export.js"></script>
+    <script src="/js/recap.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
